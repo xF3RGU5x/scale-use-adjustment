@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scale-Use Adjustment for Subjective Survey Data</title>
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                macros: {
+                    E: '\\mathbb{E}',
+                    Var: '\\text{Var}',
+                    Cov: '\\text{Cov}',
+                    bx: '\\mathbf{x}',
+                    bgamma: '\\boldsymbol{\\gamma}'
+                }
+            }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+    <style>
+        :root {
+            --bg: #ffffff;
+            --fg: #1a1a2e;
+            --accent: #2563eb;
+            --accent-light: #dbeafe;
+            --border: #e2e8f0;
+            --code-bg: #f8fafc;
+            --warn-bg: #fef3c7;
+            --warn-border: #f59e0b;
+            --tip-bg: #d1fae5;
+            --tip-border: #10b981;
+            --key-bg: #ede9fe;
+            --key-border: #7c3aed;
+            --grey-text: #64748b;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            color: var(--fg);
+            background: var(--bg);
+            line-height: 1.7;
+            font-size: 17px;
+        }
+
+        .container {
+            max-width: 820px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 4rem;
+        }
+
+        /* Header */
+        header {
+            border-bottom: 3px solid var(--accent);
+            padding-bottom: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+        header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--fg);
+            margin-bottom: 0.5rem;
+        }
+        header .subtitle {
+            font-size: 1.1rem;
+            color: var(--grey-text);
+        }
+        header .authors {
+            margin-top: 0.75rem;
+            font-size: 0.9rem;
+            color: var(--grey-text);
+        }
+        header .authors a { color: var(--accent); text-decoration: none; }
+        header .authors a:hover { text-decoration: underline; }
+
+        /* Navigation */
+        nav.toc {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+        nav.toc h2 {
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--grey-text);
+            margin-bottom: 0.75rem;
+        }
+        nav.toc ol {
+            padding-left: 1.25rem;
+        }
+        nav.toc li {
+            margin-bottom: 0.3rem;
+        }
+        nav.toc a {
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 0.95rem;
+        }
+        nav.toc a:hover { text-decoration: underline; }
+
+        /* Sections */
+        section { margin-bottom: 3rem; }
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+            color: var(--fg);
+        }
+        h3 {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin: 1.5rem 0 0.75rem;
+            color: var(--fg);
+        }
+        h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin: 1.25rem 0 0.5rem;
+            color: var(--grey-text);
+        }
+
+        p { margin-bottom: 1rem; }
+
+        /* Lists */
+        ul, ol {
+            margin-bottom: 1rem;
+            padding-left: 1.5rem;
+        }
+        li { margin-bottom: 0.4rem; }
+
+        /* Code */
+        code {
+            font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+            font-size: 0.88em;
+            background: var(--code-bg);
+            padding: 0.15em 0.4em;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+        }
+        pre {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.25rem;
+            overflow-x: auto;
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+        pre code {
+            background: none;
+            border: none;
+            padding: 0;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+        .code-label {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.75rem;
+            font-size: 0.75rem;
+            color: var(--grey-text);
+            font-family: -apple-system, sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .output {
+            background: #f1f5f9;
+            border-left: 3px solid var(--accent);
+        }
+        .output code { color: #475569; }
+
+        /* Callout boxes */
+        .callout {
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid;
+        }
+        .callout-warn {
+            background: var(--warn-bg);
+            border-color: var(--warn-border);
+        }
+        .callout-tip {
+            background: var(--tip-bg);
+            border-color: var(--tip-border);
+        }
+        .callout-key {
+            background: var(--key-bg);
+            border-color: var(--key-border);
+        }
+        .callout strong {
+            display: block;
+            margin-bottom: 0.3rem;
+        }
+
+        /* Math display */
+        .math-block {
+            overflow-x: auto;
+            margin: 1.25rem 0;
+            padding: 0.5rem 0;
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1.5rem;
+            font-size: 0.92rem;
+        }
+        th, td {
+            padding: 0.6rem 0.8rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        th {
+            background: var(--code-bg);
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: var(--grey-text);
+        }
+
+        /* Figures / diagrams */
+        .figure {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            text-align: center;
+        }
+        .figure svg { max-width: 100%; }
+        .figure-caption {
+            font-size: 0.88rem;
+            color: var(--grey-text);
+            margin-top: 0.75rem;
+            font-style: italic;
+        }
+
+        /* Step boxes */
+        .step {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            align-items: flex-start;
+        }
+        .step-num {
+            flex-shrink: 0;
+            width: 2.2rem;
+            height: 2.2rem;
+            background: var(--accent);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.95rem;
+            margin-top: 0.15rem;
+        }
+        .step-content { flex: 1; }
+        .step-content p:last-child { margin-bottom: 0; }
+
+        /* Links */
+        a { color: var(--accent); }
+        a:hover { text-decoration: underline; }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            body { font-size: 16px; }
+            header h1 { font-size: 1.5rem; }
+            .container { padding: 1rem; }
+        }
+
+        /* Decision flow */
+        .decision-box {
+            border: 2px solid var(--accent);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            background: linear-gradient(135deg, var(--accent-light) 0%, #ffffff 100%);
+        }
+        .decision-box h4 {
+            color: var(--accent);
+            margin-top: 0;
+        }
+
+        /* Two-column comparison */
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        .comparison > div {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+        }
+        @media (max-width: 600px) {
+            .comparison { grid-template-columns: 1fr; }
+        }
+
+        footer {
+            border-top: 1px solid var(--border);
+            padding-top: 1.5rem;
+            margin-top: 3rem;
+            font-size: 0.88rem;
+            color: var(--grey-text);
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+<header>
+    <h1>Adjusting for Scale-Use Heterogeneity in Subjective Survey Data</h1>
+    <div class="subtitle">A practical guide for economists and social scientists</div>
+    <div class="authors">
+        Based on: Benjamin, Cooper, Heffetz, Kimball &amp; Zhou (2026),
+        "<a href="https://www.nber.org/papers/w31728">Adjusting for Heterogeneity in the Use of Subjective Scales</a>"
+        <br>Guide compiled by Fergus McCormack (University of Cambridge)
+    </div>
+</header>
+
+<nav class="toc">
+    <h2>Contents</h2>
+    <ol>
+        <li><a href="#problem">The Problem: Why Scale Use Matters</a></li>
+        <li><a href="#model">The Econometric Model</a></li>
+        <li><a href="#bias">The Bias Formula</a></li>
+        <li><a href="#calibration">Survey Design: Calibration Questions</a></li>
+        <li><a href="#estimator">The MM Estimator: Step by Step</a></li>
+        <li><a href="#lhs">SWB as Dependent Variable (LHS)</a></li>
+        <li><a href="#rhs">SWB as Independent Variable (RHS)</a></li>
+        <li><a href="#rct">Randomised Experiments</a></li>
+        <li><a href="#variance">Variance and Effect Sizes</a></li>
+        <li><a href="#implementation">Implementation in R</a></li>
+        <li><a href="#diagnostics">Diagnostics and Validation</a></li>
+        <li><a href="#checklist">Quick-Start Checklist</a></li>
+        <li><a href="#references">References</a></li>
+    </ol>
+</nav>
+
+<!-- ============================================================ -->
+<section id="problem">
+<h2>1. The Problem: Why Scale Use Matters</h2>
+
+<p>
+    Across economics, psychology, and public health, researchers use subjective survey responses&mdash;life satisfaction,
+    self-assessed health, pain ratings, personality batteries&mdash;as data. Most analyses implicitly assume that all
+    respondents use the response scale in the same way. But they don't.
+</p>
+
+<div class="figure">
+    <svg viewBox="0 0 700 200" width="700" height="200">
+        <!-- Scale line -->
+        <line x1="50" y1="100" x2="650" y2="100" stroke="#e2e8f0" stroke-width="3"/>
+        <!-- Ticks -->
+        <line x1="50" y1="90" x2="50" y2="110" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="350" y1="90" x2="350" y2="110" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="650" y1="90" x2="650" y2="110" stroke="#94a3b8" stroke-width="2"/>
+        <text x="50" y="130" text-anchor="middle" fill="#64748b" font-size="13">0</text>
+        <text x="350" y="130" text-anchor="middle" fill="#64748b" font-size="13">50</text>
+        <text x="650" y="130" text-anchor="middle" fill="#64748b" font-size="13">100</text>
+        <!-- Person A -->
+        <circle cx="470" cy="55" r="8" fill="#2563eb"/>
+        <text x="490" y="60" fill="#2563eb" font-size="14" font-weight="600">Person A: reports 70</text>
+        <!-- Person B -->
+        <circle cx="530" cy="155" r="8" fill="#dc2626"/>
+        <text x="550" y="160" fill="#dc2626" font-size="14" font-weight="600">Person B: reports 80</text>
+        <!-- Arrows to same true level -->
+        <line x1="470" y1="63" x2="410" y2="93" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="4"/>
+        <line x1="530" y1="147" x2="410" y2="107" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4"/>
+        <!-- True level marker -->
+        <rect x="395" y="85" width="30" height="30" rx="4" fill="#10b981" opacity="0.2"/>
+        <text x="410" y="77" text-anchor="middle" fill="#10b981" font-size="12" font-weight="600">Same true</text>
+        <text x="410" y="77" text-anchor="middle" fill="#10b981" font-size="12" font-weight="600" dy="14">well-being</text>
+    </svg>
+    <div class="figure-caption">
+        Two people with identical underlying well-being may report different numbers because they use the response scale differently.
+    </div>
+</div>
+
+<p>Scale-use heterogeneity has two components:</p>
+<ul>
+    <li><strong>Shifter</strong> ($\alpha_i$): Some people systematically report higher or lower numbers. Like a thermometer that reads 2 degrees too high.</li>
+    <li><strong>Stretcher</strong> ($\lambda_i$): Some people use more of the scale (spread their responses out), while others cluster responses near the middle. Like a thermometer with different-sized degrees.</li>
+</ul>
+
+<div class="callout callout-warn">
+    <strong>Why fixed effects don't solve this</strong>
+    Individual fixed effects in panel data address only the <em>stable component</em> of the shifter. They do not address: (1) the stretcher, (2) changes in scale use over time, or (3) any cross-sectional analysis.
+    Benjamin et al. (2026) estimate that only 59% of the shifter variance and 85% of the stretcher variance are persistent over time.
+</div>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="model">
+<h2>2. The Econometric Model</h2>
+
+<p>
+    Suppose there exists a latent <strong>common scale</strong> on which respondents' well-being is interpersonally comparable.
+    Denote individual $i$'s common-scale level by $w_i^*$. The regression we <em>want</em> to run is:
+</p>
+
+<div class="math-block">
+$$w_i^* = \gamma_0 + \bx_i \bgamma_{wx} + \upsilon_i^*$$
+</div>
+
+<p>where $\bgamma_{wx}$ is the coefficient vector of interest. But $w_i^*$ is unobserved.</p>
+
+<p>Instead, we observe $i$'s <em>reported</em> response $r_i^*$, which is related to $w_i^*$ by a <strong>linear translation function</strong>:</p>
+
+<div class="math-block">
+$$\boxed{r_i^* = a_i + b_i \, w_i^* + \eta_i^*}$$
+</div>
+
+<p>where:</p>
+<ul>
+    <li>$a_i$ = <strong>intercept</strong> (the shifter, normalised so $\E[a_i] = 0$)</li>
+    <li>$b_i$ = <strong>stretcher</strong> (how much of the scale $i$ uses, normalised so $\E[b_i] = 1$)</li>
+    <li>$\eta_i^*$ = response error, with $\E[\eta_i^* \mid w_i^*] = 0$</li>
+</ul>
+
+<div class="callout callout-tip">
+    <strong>Why linearity?</strong>
+    Empirical evidence from multiple datasets shows that the "translation function" mapping one group's ratings to another's is well-approximated as linear. Benjamin et al. test this across many demographic splits (age, income, race, education, gender) and consistently find near-linear relationships with correlations of 0.94&ndash;0.99.
+</div>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="bias">
+<h2>3. The Bias Formula</h2>
+
+<p>
+    If we ignore scale-use heterogeneity and naively regress $r_i^*$ on $\bx_i$,
+    the estimated coefficient $\bgamma_{rx}$ differs from the target $\bgamma_{wx}$ by:
+</p>
+
+<div class="math-block">
+$$\bgamma_{rx} - \bgamma_{wx} = \Var(\bx_i)^{-1} \Big[ \Cov\big(\bx_i,\; a_i + b_i \, \E[w_i^*]\big) + \E\big[(b_i - \E[b_i])(x_i - \E[x_i])(w_i^* - \E[w_i^*])\big] \Big]$$
+</div>
+
+<p>Two sources of bias:</p>
+
+<table>
+    <thead>
+        <tr><th>Term</th><th>Interpretation</th><th>Example</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>$\Cov(x_i,\; a_i + b_i \E[w_i^*])$</td>
+            <td>Between-group differences in scale use</td>
+            <td>If men have higher shifters than women, the gender coefficient is biased</td>
+        </tr>
+        <tr>
+            <td>Co-skewness term</td>
+            <td>Individuals with larger stretchers get more weight</td>
+            <td>Non-zero even when $x_i$ is independent of both $b_i$ and $w_i^*$ separately</td>
+        </tr>
+    </tbody>
+</table>
+
+<div class="callout callout-key">
+    <strong>Key insight</strong>
+    The bias depends on the <em>height</em> of the self-report question on the scale. For life satisfaction (mean $\approx$ 70 on 0&ndash;100),
+    adjustments are modest for some coefficients. For questions with means closer to the middle of the scale,
+    adjustments can be much larger. This means the same demographic variable can have different biases across different SWB questions.
+</div>
+
+<h3>What doesn't fully solve this</h3>
+
+<table>
+    <thead>
+        <tr><th>Method</th><th>Addresses Shifter?</th><th>Addresses Stretcher?</th><th>Limitation</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Individual FE (panel)</td>
+            <td>Stable component only</td>
+            <td>No</td>
+            <td>~41% of shifter variance is non-persistent</td>
+        </tr>
+        <tr>
+            <td>Reverse-coding items</td>
+            <td>Partially</td>
+            <td>No</td>
+            <td>Assumes identical shifts for forward/reverse items</td>
+        </tr>
+        <tr>
+            <td>Standardising responses</td>
+            <td>No</td>
+            <td>No</td>
+            <td>Mixes scale use with true variation</td>
+        </tr>
+    </tbody>
+</table>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="calibration">
+<h2>4. Survey Design: Calibration Questions</h2>
+
+<p>
+    The solution is to add <strong>calibration questions (CQs)</strong> to your survey: questions asked on the same response scale
+    as your SWB questions, but designed so that the "true" answer is the same across all respondents. Variation in CQ responses
+    therefore identifies scale-use heterogeneity.
+</p>
+
+<h3>Two types of calibration questions</h3>
+
+<div class="comparison">
+    <div>
+        <h4>Visual CQs</h4>
+        <p>Respondents rate a visual stimulus on the same 0&ndash;100 slider.</p>
+        <p><strong>Examples:</strong></p>
+        <ul>
+            <li>"How dark is this circle?" (showing a grey circle)</li>
+            <li>"How complex is this shape?"</li>
+            <li>"How confident does this person look?" (photo)</li>
+        </ul>
+        <p><strong>Advantages:</strong> No empathy gap, no vignette completion, no projection of own situation. The "true" answer is fully conveyed by the stimulus.</p>
+        <p><strong>Best for:</strong> Measuring general (cross-dimension) scale use</p>
+    </div>
+    <div>
+        <h4>Vignette CQs</h4>
+        <p>Short descriptions of a hypothetical person's situation, rated on the same scale.</p>
+        <p><strong>Example:</strong></p>
+        <p style="font-style: italic; font-size: 0.9em; background: #f8fafc; padding: 0.5rem; border-radius: 4px;">
+            "Imagine everything in your life is the same as it is now, except: You recently lost your job but are actively looking for a new one. How satisfied are you with your life?"
+        </p>
+        <p><strong>Advantages:</strong> Measures scale use in the same dimension as the SWB question (e.g., life satisfaction vignettes for a life satisfaction question).</p>
+        <p><strong>Best for:</strong> Same-dimension scale-use correction (strongest adjustment)</p>
+    </div>
+</div>
+
+<h3>Design principles</h3>
+
+<div class="callout callout-tip">
+    <strong>Designing effective CQs</strong>
+    <ol>
+        <li><strong>Use trios</strong> (low / medium / high level), presented together on the same screen. This guarantees power for identifying both the shifter and the stretcher.</li>
+        <li><strong>Use the same response scale</strong> as your SWB questions (e.g., 0&ndash;100 slider with labels "Lowest level possible" to "Highest level possible").</li>
+        <li><strong>Avoid extremes</strong>: design stimuli to avoid true levels near 0 or 100, to minimise top- and bottom-coding.</li>
+        <li><strong>Minimum: 2 CQs</strong> (identifies both shifter and stretcher). With 3 CQs you can run specification tests. Benjamin et al. recommend 6&ndash;18 CQs for robust estimation.</li>
+        <li><strong>Randomise order</strong> of CQ and SWB question blocks across respondents.</li>
+        <li><strong>Prefer a continuous 0&ndash;100 slider</strong> over a 5-point Likert scale. This avoids the untestable assumptions needed when inferring latent SWB from a few discrete categories (Bond &amp; Lang, 2019).</li>
+    </ol>
+</div>
+
+<h3>CQ recommendations by use case</h3>
+
+<table>
+    <thead>
+        <tr><th>Your goal</th><th>Recommended CQs</th><th>Minimum CQs</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Correct a life satisfaction regression</td>
+            <td>Same-dimension vignettes (life satisfaction scenarios)</td>
+            <td>3 (one trio)</td>
+        </tr>
+        <tr>
+            <td>Correct multiple SWB dimensions</td>
+            <td>Same-dimension vignettes for each + visual CQs</td>
+            <td>3 per dimension + 3 visual</td>
+        </tr>
+        <tr>
+            <td>General robustness check</td>
+            <td>Visual CQs (darkness, shape, etc.)</td>
+            <td>6 (two trios)</td>
+        </tr>
+        <tr>
+            <td>Maximum power</td>
+            <td>9 visual + 9 vignette CQs (Benjamin et al. design)</td>
+            <td>18</td>
+        </tr>
+    </tbody>
+</table>
+
+<h3>If your survey has already been fielded</h3>
+
+<p>
+    If you have existing data without CQs, options are limited. Benjamin et al. suggest that future research could estimate
+    the relationship between scale-use benchmarks and demographics in a dataset <em>with</em> CQs, then use those coefficients
+    to adjust regressions in datasets without CQs. Some large-scale surveys (e.g., SHARE, World Health Survey) have collected
+    vignette data that can be used.
+</p>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="estimator">
+<h2>5. The MM Estimator: Step by Step</h2>
+
+<p>
+    The <strong>method-of-moments (MM) estimator</strong> is the recommended approach. It is simple, transparent,
+    requires no distributional assumptions, and works well even with a small number of CQs.
+</p>
+
+<h3>Setup: Estimate individual scale-use parameters from CQs</h3>
+
+<p>
+    For each CQ $c = 1, \ldots, C$, person $i$'s response follows:
+</p>
+
+<div class="math-block">
+$$r_{ic} = a_i + b_i \, w_c + \eta_{ic}$$
+</div>
+
+<p>where $w_c = \E[r_{ic}]$ is the common-scale rating of CQ $c$ (estimated by the sample mean $\hat{w}_c = \bar{r}_c$).</p>
+
+<p>
+    For each individual $i$, regress their CQ responses $r_{ic}$ on $\hat{w}_c$ by OLS.
+    This gives you estimated scale-use parameters $\hat{a}_i$ (intercept) and $\hat{b}_i$ (slope/stretcher).
+</p>
+
+<div class="callout callout-warn">
+    <strong>Do NOT invert the translation function at the individual level</strong>
+    The natural approach&mdash;computing $\hat{w}_i^* = (r_i^* - \hat{a}_i) / \hat{b}_i$&mdash;is <strong>badly biased</strong> when you have few CQs.
+    Division by the noisy $\hat{b}_i$ (which can be near zero) creates outliers and severe distortions.
+    The MM estimator avoids this entirely.
+</div>
+
+<h3>The five steps</h3>
+
+<div class="step">
+    <div class="step-num">1</div>
+    <div class="step-content">
+        <p><strong>Compute the mean self-report.</strong>
+        Estimate $\E[r_i^*]$ by its sample mean: $\hat{\E}[r_i^*] = \frac{1}{I} \sum_i r_i^*$.</p>
+    </div>
+</div>
+
+<div class="step">
+    <div class="step-num">2</div>
+    <div class="step-content">
+        <p><strong>Construct each individual's estimated translation function.</strong>
+        $\hat{\tau}_i(w) = \hat{a}_i + \hat{b}_i \cdot w$</p>
+    </div>
+</div>
+
+<div class="step">
+    <div class="step-num">3</div>
+    <div class="step-content">
+        <p><strong>Compute the scale-use-only benchmark.</strong>
+        Plug the mean self-report into each person's translation function:</p>
+        <div class="math-block">
+        $$\text{benchmark}_i = \hat{\tau}_i\!\left(\hat{\E}[r_i^*]\right) = \hat{a}_i + \hat{b}_i \cdot \hat{\E}[r_i^*]$$
+        </div>
+        <p>
+            <em>Intuition:</em> the benchmark is what person $i$ would report if everyone had the same
+            common-scale well-being (equal to the population mean). All variation in the benchmark
+            therefore comes from scale-use differences, not true well-being differences.
+        </p>
+    </div>
+</div>
+
+<div class="step">
+    <div class="step-num">4</div>
+    <div class="step-content">
+        <p><strong>Regress the benchmark on $\bx_i$.</strong>
+        The coefficient vector $\hat{\bgamma}_{\text{adj}}$ from regressing $\text{benchmark}_i$ on $\bx_i$
+        estimates the scale-use bias.</p>
+    </div>
+</div>
+
+<div class="step">
+    <div class="step-num">5</div>
+    <div class="step-content">
+        <p><strong>Subtract.</strong></p>
+        <div class="math-block">
+        $$\boxed{\hat{\bgamma}_{wx} = \hat{\bgamma}_{rx} - \hat{\bgamma}_{\text{adj}}}$$
+        </div>
+        <p>
+            The corrected coefficient is the naive coefficient minus the scale-use adjustment.
+            Standard errors come from regressing $(r_i^* - \text{benchmark}_i)$ on $\bx_i$.
+        </p>
+    </div>
+</div>
+
+<div class="callout callout-key">
+    <strong>Why measurement error in $\hat{a}_i$ and $\hat{b}_i$ doesn't bias the MM estimator</strong>
+    The noisy estimates appear only on the <em>left-hand side</em> of the regressions in Steps 4 and 5.
+    Classical measurement error in the dependent variable does not bias OLS coefficients
+    (it only inflates standard errors). The MM estimator is consistent as $I \to \infty$
+    even with a small number of CQs.
+</div>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="lhs">
+<h2>6. SWB as Dependent Variable (LHS)</h2>
+
+<p>
+    This is the standard case in the happiness literature: regressing a self-reported measure on demographic or
+    economic variables (income, employment, age, etc.). The MM estimator described above directly applies.
+</p>
+
+<h3>What changes in practice?</h3>
+
+<p>Benjamin et al. (2026) apply the MM estimator to a standard life satisfaction regression on 10,100 respondents and find:</p>
+
+<table>
+    <thead>
+        <tr><th>Coefficient</th><th>Unadjusted</th><th>Same-Dim. MM</th><th>Change</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Log(HH income)</td>
+            <td>4.20</td>
+            <td>1.71</td>
+            <td style="color: #dc2626; font-weight: 600;">Drops by 59%</td>
+        </tr>
+        <tr>
+            <td>Unemployed</td>
+            <td>&minus;6.90</td>
+            <td>&minus;8.47</td>
+            <td style="color: #dc2626; font-weight: 600;">Grows by 23%</td>
+        </tr>
+        <tr>
+            <td>Married</td>
+            <td>6.09</td>
+            <td>6.82</td>
+            <td>Modest change</td>
+        </tr>
+        <tr>
+            <td>College grad</td>
+            <td>0.72</td>
+            <td>&minus;1.93</td>
+            <td style="color: #dc2626; font-weight: 600;">Sign reversal</td>
+        </tr>
+    </tbody>
+</table>
+
+<div class="callout callout-key">
+    <strong>Coefficient ratios change dramatically</strong>
+    The welfare cost of unemployment, measured as the ratio $|\beta_{\text{unemp}}|/\beta_{\text{income}}$,
+    goes from 1.6 (unadjusted) to <strong>5.0</strong> (same-dimension MM)&mdash;more than a threefold increase.
+    This matters enormously for welfare calculations that "price" non-market goods using income coefficients.
+</div>
+
+<h3>When does it matter most?</h3>
+
+<ul>
+    <li>When computing <strong>coefficient ratios</strong> (e.g., pricing unemployment in income units)</li>
+    <li>When <strong>comparing coefficients</strong> across groups with different scale use (e.g., cross-country comparisons)</li>
+    <li>For <strong>variables correlated with scale use</strong> (income and education are particularly affected because they predict both life satisfaction and scale-use patterns)</li>
+    <li>For <strong>SWB dimensions with mean responses far from the scale midpoint</strong></li>
+</ul>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="rhs">
+<h2>7. SWB as Independent Variable (RHS)</h2>
+
+<div class="callout callout-warn">
+    <strong>This is a harder problem&mdash;and more dangerous to ignore</strong>
+    When subjective variables appear on the <em>right-hand side</em> of a regression, scale-use heterogeneity creates
+    <strong>endogeneity bias</strong>, not just measurement error. This is a fundamentally different and more severe problem
+    than the LHS case.
+</div>
+
+<h3>The problem</h3>
+
+<p>Consider a regression where both the dependent and independent variables are measured on subjective scales:</p>
+
+<div class="math-block">
+$$y_i = \beta_0 + \beta_1 \, \underbrace{r_i^*}_{\text{subjective RHS}} + \bx_i \bgamma + \varepsilon_i$$
+</div>
+
+<p>
+    Since $r_i^* = a_i + b_i w_i^* + \eta_i^*$, the scale-use parameters $a_i$ and $b_i$ are <em>part of the
+    independent variable</em>. If $a_i$ or $b_i$ are correlated with the error $\varepsilon_i$, you have omitted variable bias.
+    Even if they are uncorrelated with $\varepsilon_i$, the stretcher $b_i$ creates <strong>multiplicative measurement error</strong>&mdash;a
+    non-classical errors-in-variables problem that biases $\hat{\beta}_1$.
+</p>
+
+<h3>Why this is worse than the LHS case</h3>
+
+<div class="comparison">
+    <div style="border-color: #10b981;">
+        <h4 style="color: #10b981;">SWB on LHS</h4>
+        <p>Measurement error in dependent variable</p>
+        <p>$\Rightarrow$ Does <strong>not</strong> bias OLS coefficients</p>
+        <p>$\Rightarrow$ Only inflates standard errors</p>
+        <p>$\Rightarrow$ Scale-use correction: straightforward subtraction</p>
+    </div>
+    <div style="border-color: #dc2626;">
+        <h4 style="color: #dc2626;">SWB on RHS</h4>
+        <p>Measurement error in independent variable</p>
+        <p>$\Rightarrow$ <strong>Biases</strong> OLS coefficients (attenuation + worse)</p>
+        <p>$\Rightarrow$ Stretcher creates non-classical EIV</p>
+        <p>$\Rightarrow$ Scale-use correction: requires IV or structural approach</p>
+    </div>
+</div>
+
+<h3>What to do about it</h3>
+
+<p>The current literature offers several partial solutions:</p>
+
+<ol>
+    <li><strong>Use calibration-adjusted SWB as the RHS variable.</strong>
+    If you have CQs, you can construct a partially adjusted measure. However, dividing by $\hat{b}_i$
+    is noisy with few CQs (see warning above). With many CQs (e.g., 18+), the individual-level
+    adjustment becomes more feasible.</li>
+
+    <li><strong>Instrument with the adjusted variable.</strong>
+    Use the scale-use-adjusted SWB as an instrument for the raw SWB. This addresses the classical
+    component of measurement error but requires the usual IV assumptions.</li>
+
+    <li><strong>Use objective proxies.</strong> Where possible, replace or supplement the subjective RHS variable
+    with an objective measure (e.g., clinical diagnosis instead of self-rated health, log income instead of
+    subjective financial satisfaction).</li>
+
+    <li><strong>Bound the bias.</strong> Run the regression with both unadjusted and adjusted versions of the RHS
+    variable. If results are qualitatively similar, scale-use heterogeneity may not be driving your findings.</li>
+</ol>
+
+<div class="callout callout-key">
+    <strong>Practical rule of thumb</strong>
+    <ul>
+        <li>If your subjective variable is on the <strong>LHS</strong>: use the MM estimator. It's straightforward, low-cost, and can make a big difference for coefficient ratios.</li>
+        <li>If your subjective variable is on the <strong>RHS</strong>: be very cautious. The MM estimator does not directly apply. You need to think carefully about endogeneity from scale-use heterogeneity, and consider IV strategies or objective proxies.</li>
+        <li>If subjective variables appear on <strong>both sides</strong>: the problem compounds. Shared scale-use parameters ($a_i$, $b_i$) create spurious correlation between the two subjective measures. This is particularly dangerous in psychology, where multi-item batteries often have correlated scale use across items.</li>
+    </ul>
+</div>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="rct">
+<h2>8. Randomised Experiments</h2>
+
+<p>
+    Even in randomised controlled trials (RCTs) where the treatment is randomly assigned, scale-use
+    heterogeneity is <strong>not innocuous</strong> if:
+</p>
+
+<ol>
+    <li><strong>The treatment affects scale use.</strong> If the treatment changes how people use the response scale
+    (not just their underlying well-being), the measured treatment effect mixes the true effect with a scale-use effect.</li>
+
+    <li><strong>The stretcher is correlated with the treatment effect.</strong>
+    Individuals with larger stretchers get <em>more weight</em> in the average treatment effect (ATE).
+    Even with random assignment, $\hat{\beta}$ estimates a stretcher-weighted ATE rather than the unweighted ATE.</li>
+</ol>
+
+<div class="callout callout-tip">
+    <strong>Recommendation for RCTs</strong>
+    Include CQs in your survey instrument. You can then test whether the treatment affects CQ responses
+    (which would indicate a treatment effect on scale use) and apply the MM estimator to adjust the ATE.
+</div>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="variance">
+<h2>9. Variance and Effect Sizes</h2>
+
+<p>
+    Scale-use heterogeneity inflates the measured <strong>cross-sectional variance</strong> of SWB&mdash;dramatically.
+    Benjamin et al. find that the unadjusted variance is <em>more than double</em> the adjusted variance.
+    About 4/5 of the inflation comes from response errors, and 1/5 from scale-use heterogeneity.
+</p>
+
+<h3>Implications for effect sizes</h3>
+
+<p>
+    If you express effect sizes in standard deviations of unadjusted SWB (as is common), they are
+    <strong>too small by a factor of roughly 1.5</strong>. This matters when:
+</p>
+
+<ul>
+    <li>Comparing effect sizes across studies</li>
+    <li>Benchmarking against "standard" reference effects</li>
+    <li>Estimating SWB inequality</li>
+    <li>Performing power calculations for new studies</li>
+</ul>
+
+<p>
+    To estimate the adjusted variance, Benjamin et al. develop a semiparametric estimator (detailed
+    in their Web Appendix). The estimator requires the CQ-based estimates of scale-use parameters
+    plus a distributional assumption on $b_i$ (testable using the observed distribution of $\hat{b}_i$).
+</p>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="implementation">
+<h2>10. Implementation in R</h2>
+
+<p>
+    There is no dedicated package yet, but the MM estimator is straightforward to implement.
+    Below is a complete, annotated implementation.
+</p>
+
+<h3>Step 0: Prepare CQ data</h3>
+
+<pre><code class="language-r"><span class="code-label">R</span>
+library(tidyverse)
+
+# -----------------------------------------------------------
+# Example data structure:
+# - swb: individual's self-reported well-being (0-100)
+# - cq_1, cq_2, cq_3: responses to a trio of calibration questions (0-100)
+# - x1, x2, ...: demographic regressors
+# -----------------------------------------------------------
+
+# Compute common-scale CQ ratings (population means)
+w_hat <- df %>%
+  summarise(across(starts_with("cq_"), mean, na.rm = TRUE)) %>%
+  pivot_longer(everything(), names_to = "cq", values_to = "w_hat")
+
+print(w_hat)
+</code></pre>
+
+<pre class="output"><code>#> # A tibble: 3 x 2
+#>   cq    w_hat
+#>   &lt;chr&gt; &lt;dbl&gt;
+#> 1 cq_1   32.4
+#> 2 cq_2   51.7
+#> 3 cq_3   68.9
+</code></pre>
+
+<h3>Step 1: Estimate individual scale-use parameters</h3>
+
+<pre><code class="language-r"><span class="code-label">R</span>
+# For each individual, regress their CQ responses on the common-scale ratings
+# This estimates their shifter (intercept) and stretcher (slope)
+
+estimate_scale_use <- function(cq_responses, w_hat_vec) {
+  # cq_responses: named vector of individual's CQ responses
+  # w_hat_vec: corresponding common-scale ratings
+  fit <- lm(cq_responses ~ w_hat_vec)
+  c(a_hat = unname(coef(fit)[1]),  # shifter
+    b_hat = unname(coef(fit)[2]))  # stretcher
+}
+
+# Apply to each individual
+cq_cols <- c("cq_1", "cq_2", "cq_3")
+w_hat_vec <- w_hat$w_hat
+
+scale_params <- df %>%
+  rowwise() %>%
+  mutate(
+    params = list(estimate_scale_use(c_across(all_of(cq_cols)), w_hat_vec))
+  ) %>%
+  ungroup() %>%
+  mutate(
+    a_hat = map_dbl(params, "a_hat"),
+    b_hat = map_dbl(params, "b_hat")
+  ) %>%
+  select(-params)
+</code></pre>
+
+<h3>Step 2: Construct the benchmark and run MM estimator</h3>
+
+<pre><code class="language-r"><span class="code-label">R</span>
+# Mean self-report
+mean_swb <- mean(scale_params$swb, na.rm = TRUE)
+
+# Benchmark: what each person would report due to scale use alone
+scale_params <- scale_params %>%
+  mutate(
+    benchmark = a_hat + b_hat * mean_swb,
+    swb_adjusted = swb - benchmark   # adjusted dependent variable
+  )
+
+# ---- The three regressions ----
+
+# (1) Naive regression
+reg_naive <- lm(swb ~ x1 + x2 + x3, data = scale_params)
+
+# (2) Scale-use adjustment regression
+reg_adj <- lm(benchmark ~ x1 + x2 + x3, data = scale_params)
+
+# (3) Corrected regression (for correct SEs, regress adjusted SWB directly)
+reg_corrected <- lm(swb_adjusted ~ x1 + x2 + x3, data = scale_params)
+
+# Display results side by side
+library(modelsummary)
+modelsummary(
+  list("Naive" = reg_naive,
+       "Scale-Use Adj." = reg_adj,
+       "Corrected" = reg_corrected),
+  stars = c('*' = 0.1, '**' = 0.05, '***' = 0.01),
+  title = "Life Satisfaction Regression with Scale-Use Correction"
+)
+</code></pre>
+
+<div class="callout callout-tip">
+    <strong>Verify the arithmetic</strong>
+    The corrected coefficients should satisfy: <code>coef(reg_corrected)</code> $\approx$ <code>coef(reg_naive) - coef(reg_adj)</code>.
+    Small numerical differences arise from the intercept, but the slope coefficients should match exactly.
+</div>
+
+<h3>Complete function</h3>
+
+<pre><code class="language-r"><span class="code-label">R</span>
+#' Scale-Use Adjusted Regression (MM Estimator)
+#'
+#' @param formula    Formula for the naive regression (e.g., swb ~ x1 + x2)
+#' @param data       Data frame
+#' @param cq_cols    Character vector of CQ column names
+#' @param swb_col    Name of the SWB column (character)
+#' @return A list with naive, adjustment, and corrected regression objects
+scale_use_mm <- function(formula, data, cq_cols, swb_col = NULL) {
+
+  # Infer SWB column from formula LHS if not supplied
+  if (is.null(swb_col)) {
+    swb_col <- as.character(formula[[2]])
+  }
+
+  # Step 0: Common-scale CQ ratings
+  w_hat_vec <- colMeans(data[, cq_cols], na.rm = TRUE)
+
+  # Step 1: Individual-level scale-use parameters
+  cq_matrix <- as.matrix(data[, cq_cols])
+  scale_params <- t(apply(cq_matrix, 1, function(r) {
+    fit <- lm(r ~ w_hat_vec)
+    c(a_hat = unname(coef(fit)[1]),
+      b_hat = unname(coef(fit)[2]))
+  }))
+
+  data$a_hat <- scale_params[, "a_hat"]
+  data$b_hat <- scale_params[, "b_hat"]
+
+  # Step 2: Benchmark
+  mean_swb <- mean(data[[swb_col]], na.rm = TRUE)
+  data$benchmark <- data$a_hat + data$b_hat * mean_swb
+
+  # Step 3: Adjusted dependent variable
+  adjusted_col <- paste0(swb_col, "_adj")
+  data[[adjusted_col]] <- data[[swb_col]] - data$benchmark
+
+  # Step 4: Run regressions
+  reg_naive <- lm(formula, data = data)
+
+  formula_adj <- update(formula, benchmark ~ .)
+  reg_adj <- lm(formula_adj, data = data)
+
+  formula_corrected <- update(formula, as.formula(paste(adjusted_col, "~ .")))
+  reg_corrected <- lm(formula_corrected, data = data)
+
+  list(
+    naive = reg_naive,
+    adjustment = reg_adj,
+    corrected = reg_corrected,
+    data = data,
+    mean_swb = mean_swb,
+    w_hat = w_hat_vec
+  )
+}
+
+# Usage:
+# result <- scale_use_mm(
+#   formula = life_satisfaction ~ log_income + unemployed + married + college + male + age + age2,
+#   data = my_data,
+#   cq_cols = c("cq_low", "cq_mid", "cq_high")
+# )
+# summary(result$corrected)
+</code></pre>
+
+<h3>Existing packages for related methods</h3>
+
+<table>
+    <thead>
+        <tr><th>Package</th><th>Language</th><th>Method</th><th>Notes</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code><a href="https://cran.r-project.org/web/packages/anchors/">anchors</a></code></td>
+            <td>R</td>
+            <td>CHOPIT (King et al., 2004)</td>
+            <td>Traditional anchoring vignettes approach; MM estimator outperforms</td>
+        </tr>
+        <tr>
+            <td><code><a href="https://cran.r-project.org/web/packages/hopit/">hopit</a></code></td>
+            <td>R</td>
+            <td>Hierarchical Ordered Probit</td>
+            <td>IRT-based vignette analysis</td>
+        </tr>
+        <tr>
+            <td><code>gllamm</code> / <code>gsem</code></td>
+            <td>Stata</td>
+            <td>CHOPIT via GLLAMM</td>
+            <td>More flexible but slower</td>
+        </tr>
+    </tbody>
+</table>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="diagnostics">
+<h2>11. Diagnostics and Validation</h2>
+
+<h3>Testing the linearity assumption</h3>
+
+<pre><code class="language-r"><span class="code-label">R</span>
+# For each demographic group split, plot mean CQ responses against each other
+# Should be approximately linear with high correlation (> 0.95)
+
+test_linearity <- function(data, cq_cols, group_var) {
+  groups <- split(data, data[[group_var]])
+  means <- lapply(groups, function(g) colMeans(g[, cq_cols], na.rm = TRUE))
+
+  if (length(means) != 2) stop("Binary group variable required")
+
+  df_plot <- data.frame(
+    group1 = means[[1]],
+    group2 = means[[2]],
+    cq = cq_cols
+  )
+
+  cat("Correlation:", cor(df_plot$group1, df_plot$group2), "\n")
+
+  ggplot(df_plot, aes(x = group1, y = group2)) +
+    geom_point(size = 3) +
+    geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = "grey") +
+    geom_smooth(method = "lm", se = TRUE, color = "#2563eb") +
+    labs(
+      x = paste("Mean CQ rating:", names(groups)[1]),
+      y = paste("Mean CQ rating:", names(groups)[2]),
+      title = paste("Translation function:", group_var)
+    ) +
+    theme_minimal()
+}
+</code></pre>
+
+<h3>Validation with objective measures</h3>
+
+<p>
+    If you have both subjective (0&ndash;100 slider) and objective measures of the same construct
+    (e.g., height in feet, weight in pounds), you can validate the adjustment:
+</p>
+
+<ol>
+    <li>Regress subjective height on objective height (standardised). Note the coefficient.</li>
+    <li>Regress scale-use-adjusted subjective height on objective height (standardised). The coefficient should be <em>larger</em> (closer to 1).</li>
+</ol>
+
+<p>Benjamin et al. find that same-dimension CQ adjustment increases the height coefficient from 0.49 to 0.60 and the weight coefficient from 0.23 to 0.51.</p>
+
+<h3>Diagnostic checks</h3>
+
+<table>
+    <thead>
+        <tr><th>Check</th><th>How</th><th>Healthy sign</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Linearity of translation functions</td>
+            <td>Plot group-mean CQ responses across demographic splits</td>
+            <td>Correlations &gt; 0.95; regression slopes near 1</td>
+        </tr>
+        <tr>
+            <td>Common ranking</td>
+            <td>Fraction of respondents whose CQ ranking matches plurality ranking</td>
+            <td>&gt; 50% for most dimensions</td>
+        </tr>
+        <tr>
+            <td>Coefficient arithmetic</td>
+            <td>Verify: corrected = naive &minus; adjustment</td>
+            <td>Exact match for slope coefficients</td>
+        </tr>
+        <tr>
+            <td>Sensitivity to CQ choice</td>
+            <td>Compare results using visual vs. vignette vs. same-dimension CQs</td>
+            <td>Qualitatively similar; same-dimension gives largest adjustment</td>
+        </tr>
+        <tr>
+            <td>Sign reversal test</td>
+            <td>Check that adjustment doesn't reverse signs of all coefficients</td>
+            <td>If all signs reverse, Assumption 3 (Self-Rating/CQ Concordance) may be violated</td>
+        </tr>
+    </tbody>
+</table>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="checklist">
+<h2>12. Quick-Start Checklist</h2>
+
+<div class="decision-box">
+    <h4>Before you start: Do you need scale-use adjustment?</h4>
+    <ul>
+        <li>Are you analysing subjective survey responses (life satisfaction, self-assessed health, pain scales, etc.)?</li>
+        <li>Are you comparing levels across individuals or groups (not just within-person changes)?</li>
+        <li>Are you computing coefficient ratios (e.g., pricing non-market goods in income)?</li>
+        <li>Are you comparing results across populations with potentially different scale use (countries, cultures, age groups)?</li>
+    </ul>
+    <p>If <strong>yes</strong> to any of these, scale-use adjustment can matter.</p>
+</div>
+
+<h3>If designing a new survey</h3>
+<ol>
+    <li>Use a continuous 0&ndash;100 slider scale (not a 5-point Likert) with extreme endpoint labels</li>
+    <li>Add at least one trio of CQs (3 questions minimum); ideally two trios (6 CQs)</li>
+    <li>Use same-dimension vignettes for your primary SWB question</li>
+    <li>Add visual CQs as a robustness check</li>
+    <li>Randomise the order of CQ and SWB blocks</li>
+    <li>Avoid CQ stimuli near the scale endpoints</li>
+</ol>
+
+<h3>If analysing existing data</h3>
+<ol>
+    <li>Check if your survey includes vignette data (SHARE, World Health Survey, and others do)</li>
+    <li>If you have CQs: implement the MM estimator (copy the R code above)</li>
+    <li>If you don't have CQs: report this as a limitation and cite Benjamin et al. (2026)</li>
+    <li>Consider whether individual fixed effects partially address your concern (they address the stable shifter only)</li>
+</ol>
+
+<h3>For your regression</h3>
+<ol>
+    <li>Is the subjective variable on the <strong>LHS</strong>? &rarr; Use the MM estimator</li>
+    <li>Is the subjective variable on the <strong>RHS</strong>? &rarr; More caution needed; consider IV or objective proxies</li>
+    <li>Report both unadjusted and adjusted results</li>
+    <li>Pay special attention to <strong>coefficient ratios</strong>&mdash;these change most</li>
+    <li>Run diagnostics: linearity test, CQ sensitivity check</li>
+</ol>
+
+</section>
+
+<!-- ============================================================ -->
+<section id="references">
+<h2>13. References</h2>
+
+<h3>Primary reference</h3>
+<ul>
+    <li>Benjamin, D. J., K. B. Cooper, O. Heffetz, M. Kimball, and J. Zhou (2026). "Adjusting for Heterogeneity in the Use of Subjective Scales." NBER Working Paper No. 31728.
+    [<a href="https://www.nber.org/papers/w31728">NBER</a>]
+    [<a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4568587">SSRN</a>]</li>
+</ul>
+
+<h3>Background and motivation</h3>
+<ul>
+    <li>Benjamin, D. J., K. B. Cooper, O. Heffetz, and M. Kimball (2024). "From Happiness Data to Economic Conclusions." <em>Annual Review of Economics</em>, 16: 359&ndash;391.</li>
+    <li>Bond, T. N. and K. Lang (2019). "The Sad Truth About Happiness Scales." <em>Journal of Political Economy</em>, 127(4): 1629&ndash;1640.</li>
+    <li>Oswald, A. J. (2008). "On the Curvature of the Reporting Function from Objective Reality to Subjective Feelings." <em>Economics Letters</em>, 100(3): 369&ndash;372.</li>
+</ul>
+
+<h3>Anchoring vignettes methodology</h3>
+<ul>
+    <li>King, G., C. J. L. Murray, J. A. Salomon, and A. Tandon (2004). "Enhancing the Validity and Cross-Cultural Comparability of Measurement in Survey Research." <em>American Political Science Review</em>, 98(1): 191&ndash;207.</li>
+    <li>King, G. and J. Wand (2007). "Comparing Incomparable Survey Responses: Evaluating and Selecting Anchoring Vignettes." <em>Political Analysis</em>, 15(1): 46&ndash;64.</li>
+    <li>Kapteyn, A., J. P. Smith, and A. van Soest (2007). "Vignettes and Self-Reports of Work Disability in the United States and the Netherlands." <em>American Economic Review</em>, 97(1): 461&ndash;473.</li>
+</ul>
+
+<h3>Related well-being measurement</h3>
+<ul>
+    <li>Benjamin, D. J., O. Heffetz, M. Kimball, and N. Szembrot (2014). "Beyond Happiness and Satisfaction: Toward Well-Being Indices Based on Stated Preference." <em>American Economic Review</em>, 104(9): 2698&ndash;2735.</li>
+    <li>Benjamin, D. J., J. Debnam Guzman, M. Fleurbaey, O. Heffetz, and M. Kimball (2023). "What Do Happiness Data Mean? Theory and Survey Evidence." <em>Journal of the European Economic Association</em>, 21(6).</li>
+    <li>Di Tella, R., R. MacCulloch, and A. Oswald (2001). "Preferences over Inflation and Unemployment: Evidence from Surveys of Happiness." <em>American Economic Review</em>, 91(1): 335&ndash;341.</li>
+</ul>
+
+<h3>R packages</h3>
+<ul>
+    <li>Wand, J., G. King, and O. Lau (2007). "<code>anchors</code>: Software for Anchoring Vignettes." <em>Journal of Statistical Software</em>. [<a href="https://cran.r-project.org/web/packages/anchors/">CRAN</a>]</li>
+    <li><code>hopit</code>: Hierarchical Ordered Probit models. [<a href="https://cran.r-project.org/web/packages/hopit/">CRAN</a>]</li>
+</ul>
+
+</section>
+
+<footer>
+    <p>
+        This guide is a companion to Benjamin, Cooper, Heffetz, Kimball &amp; Zhou (2026).
+        For the full theoretical framework, proofs, semiparametric estimators, and Web Appendices, see the
+        <a href="https://www.nber.org/papers/w31728">original paper</a>.
+    </p>
+    <p>
+        Built by <a href="https://github.com/fergusmccormack">Fergus McCormack</a> &middot;
+        University of Cambridge &middot; 2026
+    </p>
+</footer>
+
+</div>
+</body>
+</html>
